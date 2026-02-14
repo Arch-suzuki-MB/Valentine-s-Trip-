@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Trip — For Margherita</title>
+
+  <style>
+    :root{
+      --bg1:#070712;
+      --bg2:#140a1f;
+      --text: rgba(255,255,255,0.94);
+      --muted: rgba(255,255,255,0.74);
+      --accent1:#ff4da6;
+      --accent2:#a855f7;
+      --accent3:#ffcc66;
+      --ok:#43f5a0;
+      --bad:#ff5a6e;
+      --shadow: 0 18px 55px rgba(0,0,0,0.50);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1100px 750px at 20% 10%, rgba(255,77,166,0.18), transparent 60%),
+        radial-gradient(900px 650px at 90% 25%, rgba(168,85,247,0.18), transparent 55%),
+        radial-gradient(700px 550px at 65% 90%, rgba(255,204,102,0.10), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    .orb{
+      position:absolute;
+      width:380px; height:380px;
+      border-radius:999px;
+      filter: blur(40px);
+      opacity:0.35;
+      mix-blend-mode: screen;
+      animation: drift 14s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .orb.one{ background: radial-gradient(circle at 30% 30%, rgba(255,77,166,0.95), transparent 62%); left:-90px; top:-130px; }
+    .orb.two{ background: radial-gradient(circle at 30% 30%, rgba(168,85,247,0.95), transparent 62%); right:-140px; top:40px; animation-duration: 18s; }
+    .orb.three{ background: radial-gradient(circle at 30% 30%, rgba(255,204,102,0.70), transparent 62%); left:22%; bottom:-170px; animation-duration: 22s; }
+
+    @keyframes drift{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(45px, -22px) scale(1.06); }
+    }
+
+    canvas#sparkles{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events:none;
+      opacity: 0.9;
+    }
+
+    .app{
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 22px;
+      position:relative;
+      z-index: 1;
+    }
+
+    .card{
+      width:min(980px, 100%);
+      height:min(640px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .topbar{
+      height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.10);
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width: 0;
+    }
+    .heart{
+      width:38px; height:38px;
+      border-radius:12px;
+      background: linear-gradient(135deg, rgba(255,77,166,0.95), rgba(168,85,247,0.95));
+      display:grid; place-items:center;
+      box-shadow: 0 10px 25px rgba(255,77,166,0.18);
+      position:relative;
+      overflow:hidden;
+    }
+    .heart::after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.30), transparent);
+      transform: rotate(25deg) translateX(-80%);
+      animation: shine 3.2s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%,100%{ transform: rotate(25deg) translateX(-80%); opacity: 0.0; }
+      20%{ opacity: 0.35; }
+      50%{ transform: rotate(25deg) translateX(80%); opacity: 0.25; }
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:0.6px;
+      text-transform:uppercase;
+      color: rgba(255,255,255,0.90);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 54vw;
+    }
+    .brand p{
+      margin:0;
+      font-size:12px;
+      color: var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 54vw;
+    }
+
+    .pill{
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.88);
+      font-size: 12px;
+      white-space:nowrap;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .content{
+      height: calc(100% - 64px);
+      display:flex;
+      flex-direction:column;
+      position:relative;
+    }
+
+    .pages{
+      flex:1;
+      position:relative;
+      overflow:hidden;
+    }
+    .page{
+      position:absolute; inset:0;
+      padding: 22px;
+      opacity:0;
+      transform: translateX(14px);
+      pointer-events:none;
+      transition: opacity .40s ease, transform .40s ease;
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page.active{
+      opacity:1;
+      transform: translateX(0);
+      pointer-events:auto;
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 16px 18px;
+      border-top: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.10);
+      gap: 12px;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .nav .hint{
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width: 260px;
+    }
+    .btnRow{ display:flex; gap:10px; }
+
+    .btn{
+      cursor:pointer;
+      border:none;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      color: rgba(255,255,255,0.94);
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      transition: transform .15s ease, background .2s ease, border-color .2s ease;
+      min-width: 120px;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .btn:active{ transform: translateY(0); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(255,77,166,0.88), rgba(168,85,247,0.88));
+      border-color: rgba(255,255,255,0.18);
+    }
+    .btn:disabled{
+      opacity:0.45;
+      cursor:not-allowed;
+      transform:none !important;
+    }
+
+    .iconBtn{
+      min-width: 0;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 12px;
+      display:inline-grid;
+      place-items:center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    h2{
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      letter-spacing: -0.4px;
+    }
+    .sub{
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 72ch;
+    }
+
+    .center{
+      min-height: calc(100% - 20px);
+      display:grid;
+      place-items:center;
+    }
+
+    .unlock{
+      width:min(680px, 100%);
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.14);
+      position:relative;
+      overflow:hidden;
+    }
+    .unlock::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        radial-gradient(400px 200px at 20% 0%, rgba(255,77,166,0.18), transparent 60%),
+        radial-gradient(400px 200px at 80% 100%, rgba(168,85,247,0.16), transparent 60%);
+      opacity: 0.85;
+      pointer-events:none;
+    }
+    .unlockGrid{
+      display:grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items:center;
+      position:relative;
+      z-index: 1;
+    }
+    @media (max-width: 780px){
+      .unlockGrid{ grid-template-columns: 1fr; }
+    }
+
+    .bigTitle{
+      font-size: 34px;
+      line-height: 1.05;
+      margin: 0 0 10px 0;
+      letter-spacing:-0.7px;
+    }
+    .spark{
+      background: linear-gradient(135deg, rgba(255,77,166,1), rgba(168,85,247,1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .field{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-top: 12px;
+    }
+    input[type="text"]{
+      width:100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      outline:none;
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.94);
+      font-size: 14px;
+    }
+    input::placeholder{ color: rgba(255,255,255,0.45); }
+
+    .msg{
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+    .msg.good{ color: rgba(67,245,160,0.95); }
+    .msg.bad{ color: rgba(255,90,110,0.95); }
+
+    .panel{
+      border-radius: 20px;
+      padding: 14px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.14);
+      overflow:hidden;
+    }
+    .panelTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+    .panelTitle h3{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.88);
+    }
+    .panelTitle span{
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top: 10px; }
+    .chip{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.84);
+      font-size: 12px;
+    }
+    .typeLine{
+      border-left: 2px solid rgba(255,255,255,0.22);
+      padding-left: 10px;
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .galleryPanel{
+      border-radius: 20px;
+      padding: 14px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.14);
+      overflow:hidden;
+    }
+
+    .photoGrid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 920px){
+      .photoGrid{ grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px){
+      .photoGrid{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tile{
+      border-radius: 16px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      min-height: 170px;
+    }
+    .tile:hover{
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.10);
+    }
+
+    .img{
+      height: 118px;
+      background-size: cover;
+      background-position:center;
+      position:relative;
+    }
+    .img::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.62));
+      opacity:0.92;
+    }
+    .cap{
+      padding: 10px 10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 4px;
+    }
+    .cap .date{
+      font-size: 12px;
+      color: rgba(255,255,255,0.84);
+    }
+
+    .cap .words{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 99999;
+    }
+    .modal.show{ display:flex; }
+
+    .modalCard{
+      width: auto;
+      height: auto;
+      max-width: 96vw;
+      max-height: 96vh;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(10,10,18,0.92);
+      box-shadow: var(--shadow);
+      position: relative;
+      display:flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modalMedia{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,0.35);
+      flex: 0 0 auto;
+    }
+    .modalMedia img{
+      display:block;
+      width: auto;
+      height: auto;
+      max-width: 96vw;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
+    .modalBody{
+      padding: 14px 16px 16px;
+      flex: 1 1 auto;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 36vh;
+    }
+    .modalBody h4{
+      margin:0 0 6px 0;
+      font-size: 18px;
+      letter-spacing: -0.2px;
+    }
+    .modalBody p{
+      margin:0;
+      color: var(--muted);
+      line-height:1.60;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .modalFooter{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-top: 12px;
+      flex-wrap:wrap;
+    }
+    .miniPill{
+      font-size: 12px;
+      color: rgba(255,255,255,0.78);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      white-space:nowrap;
+    }
+
+    .letter{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      height: calc(100% - 74px);
+    }
+    .paper{
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      overflow:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .paper .to{
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255,255,255,0.78);
+      margin-bottom: 8px;
+    }
+    .paper .body{
+      color: rgba(255,255,255,0.88);
+      line-height: 1.85;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .signature{
+      margin-top: 12px;
+      color: rgba(255,255,255,0.90);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .floatHeart{
+      position: fixed;
+      left: 50%;
+      top: 110%;
+      font-size: 16px;
+      opacity: 0;
+      z-index: 2;
+      pointer-events:none;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+      animation: floatUp 6.5s ease-in forwards;
+    }
+    @keyframes floatUp{
+      0%{ transform: translate(-50%, 0) scale(0.9) rotate(-8deg); opacity: 0; }
+      12%{ opacity: 0.95; }
+      100%{ transform: translate(calc(-50% + var(--dx)), -125vh) scale(1.35) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ✅ Mobile nav fix */
+    @media (max-width: 560px){
+      .app{ padding: 12px; }
+      .card{ height: min(720px, 100%); }
+      .page{ padding: 16px; }
+
+      .nav{
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 10px;
+      }
+      .nav .hint{
+        min-width: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .btnRow{
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .btn{
+        min-width: 0 !important;
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 14px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✅ Background music file must be in same folder as index.html -->
+  <audio id="bgMusic" src="mus.mp3" loop preload="auto"></audio>
+
+  <canvas id="sparkles"></canvas>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <div class="app">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <div class="heart" aria-hidden="true">❤</div>
+          <div>
+            <h1>Valentine Trip</h1>
+            <p>for Margherita — a romantic journey through our story</p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn iconBtn" id="musicBtn" title="Music on/off" aria-label="Toggle music">🔊</button>
+          <div class="pill" id="statusPill">Locked</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="pages">
+
+          <section class="page active" id="page-0">
+            <div class="center">
+              <div class="unlock">
+                <div class="unlockGrid">
+                  <div>
+                    <p class="pill" style="display:inline-block;margin:0 0 10px 0;">Before we begin…</p>
+                    <h2 class="bigTitle">A tiny secret for <span class="spark">Margherita</span></h2>
+                    <p class="sub">
+                      To open this trip, answer one question:
+                      <br/>
+                      <b>What is the day of the month when we first met?</b>
+                      <br/>
+                      <span style="color:rgba(255,255,255,0.76)">Hint: we met in <b>February 2024</b> — write only the day number.</span>
+                    </p>
+
+                    <div class="field">
+                      <input id="unlockInput" type="text" placeholder="Day number (1–31) …" autocomplete="off" />
+                      <button class="btn primary" id="unlockBtn">Unlock</button>
+                    </div>
+
+                    <div class="msg" id="unlockMsg"></div>
+
+                    <p class="footNote" style="margin-top:12px;">
+                      This is a private little world. Once you unlock it… the story begins.
+                    </p>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panelTitle">
+                      <h3>Little promise</h3>
+                      <span>♥</span>
+                    </div>
+                    <p class="sub" style="margin:0;">
+                      This website is a quiet place, made with tenderness and details.
+                      I want you to feel like you’re walking with me…
+                      from our first moment until now.
+                    </p>
+                    <div class="chips">
+                      <div class="chip">Memories</div>
+                      <div class="chip">Our photos</div>
+                      <div class="chip">A letter</div>
+                      <div class="chip">A surprise</div>
+                    </div>
+                    <p class="typeLine">
+                      After you unlock, little hearts will float… like a soft Valentine whisper.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="page-1">
+            <h2>Our gallery</h2>
+            <p class="sub">
+              Click any photo to open it like a memory.
+              Under each photo you see only a preview… but inside, you can read everything.
+            </p>
+
+            <div class="galleryPanel">
+              <div class="panelTitle" style="margin-bottom:12px;">
+                <h3>32 moments</h3>
+                <span>tap a photo</span>
+              </div>
+
+              <div class="photoGrid" id="photoGrid"></div>
+            </div>
+          </section>
+
+          <section class="page" id="page-2">
+            <h2>A letter, only for you</h2>
+            <p class="sub">Read it slowly… like you would listen to a beautiful song.</p>
+
+            <div class="letter">
+              <div class="paper">
+                <div class="to">To Margherita</div>
+                <div class="body" id="letterText"></div>
+                <div class="signature">— Yours ❤</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="page-3">
+            <div class="center">
+              <div class="unlock" style="max-width:760px;">
+                <p class="pill" style="display:inline-block;margin:0 0 10px 0;">Final page</p>
+                <h2 class="bigTitle">One last thing, <span class="spark">Margherita</span>…</h2>
+                <p class="sub">Click the button below. It reveals a small secret message.</p>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="btn primary" id="revealBtn">Reveal</button>
+                  <button class="btn" id="sparkBtn">Make it sparkle</button>
+                </div>
+
+                <div class="msg" id="revealMsg" style="margin-top:14px;"></div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="nav">
+          <div class="hint">
+            <span class="pill" id="pagePill">Page 1 / 4</span>
+            <span id="pageHint" style="color:var(--muted);">Unlock required</span>
+          </div>
+
+          <div class="btnRow">
+            <button class="btn" id="prevBtn" disabled>Previous</button>
+            <button class="btn primary" id="nextBtn" disabled>Next</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modalCard">
+      <div class="modalMedia">
+        <img id="modalImg" alt="Memory photo" />
+      </div>
+
+      <div class="modalBody">
+        <h4 id="modalTitle">Memory</h4>
+        <p id="modalText"></p>
+
+        <div class="modalFooter">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="modalPrevBtn">Previous photo</button>
+            <button class="btn primary" id="modalNextBtn">Next photo</button>
+          </div>
+
+          <div class="miniPill" id="modalCounter">1 / 32</div>
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn" id="closeModalBtn">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**********************
+     * MUSIC
+     * We attempt autoplay on load.
+     * If blocked, we start it on first tap.
+     **********************/
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    function setMusicIcon(){
+      musicBtn.textContent = bgMusic.paused ? "🔇" : "🔊";
+    }
+
+    async function playMusic(){
+      try{
+        bgMusic.volume = 0.35;
+        await bgMusic.play();
+      }catch(e){
+        // Autoplay blocked on most phones — will start on first user gesture.
+      }finally{
+        setMusicIcon();
+      }
+    }
+
+    function pauseMusic(){
+      bgMusic.pause();
+      setMusicIcon();
+    }
+
+    // Try autoplay immediately when the site opens (desktop may work)
+    window.addEventListener("load", () => {
+      playMusic();
+    });
+
+    // If autoplay blocked, first tap anywhere will start it
+    document.addEventListener("pointerdown", () => {
+      if(bgMusic.paused) playMusic();
+    }, { once: true });
+
+    // Button toggle
+    musicBtn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      if(bgMusic.paused) playMusic();
+      else pauseMusic();
+    });
+
+    setMusicIcon();
+
+    /**********************
+     * CONFIG
+     **********************/
+    const SECRET_CODE = "28";
+
+    const MEMORY_ITEMS = [
+      { date: "28 February 2024 — ", words: `When everything begin...
+Some people feel like home… you do.`, img: "1.jpg",  title: "Us #1" },
+      { date: "15 Mars  2024", words: `Chef Margherita.\nThat small moment… has a big place in my heart.`, img: "2.jpg",  title: "Us #2" },
+      {
+        date: "2 May 2024 at 12:10",
+        words: `Some days don’t go as planned… and become unforgettable...
+It was the first time where I saw you playing and singing in Italian, and meet the Buda.
+There was something so natural and beautiful in the way you performed.
+In that moment, you seemed both graceful and distant,
+like someone who belonged more to melodies than to the noise of the world.
+
+After that, I invited you to lunch.
+It turned into one of those strange, unforgettable days
+the kind that doesn’t follow any plan.
+We missed the bus,
+and because of that, we also missed Leon’s performance.
+It should have been frustrating,
+but somehow it wasn’t.
+That small chaos—the unexpected turns of the day
+made everything feel more real, more alive…
+as if the day belonged only to us.
+
+And even now, when I think back to it,
+I don’t remember the missed bus or the missed concert as mistakes.
+I remember them as the beginning of a memory that stayed.`,
+        img: "3.jpg",
+        title: "Us #3"
+      },
+      { date: "27 April 2024", words: `You turned a simple day into a sweet story ❤\nWe were lucky to visit Adare under the sun...`, img: "4.jpg",  title: "Us #4" },
+      { date: "5 May 2024", words: `The path was ordinary. The moment wasn’t...\nWhen we meet the chinesse Wa 🤣`, img: "5.jpg",  title: "Us #5" },
+      { date: "8 May 2024", words: `World Music Party\nI’m grateful for you more than you know.`, img: "6.jpg",  title: "Us #6" },
+      { date: "14 May 2024",  words: "A memory that smells like happiness.",  img: "5l.jpg",  title: "Us #7" },
+      { date: "17 May 2024",  words: "Galway with Tara and Eilidh, but you are my favorite kind of beautiful.", img: "7.jpg",  title: "Us #8" },
+      { date: "19 May 2024",  words: "When Leon didn't expect that I brought all Moroccan foods with me in suitcase😆", img: "8.jpg",  title: "Us #9" },
+      { date: "Moment #10", words: "This picture holds a thousand quiet feelings.", img: "10.jpg", title: "Us #10" },
+      { date: "Moment #11", words: "I love how calm life feels next to you😉.", img: "9l.jpg", title: "Us #11" },
+      { date: "Moment #12", words: "If comfort had a face, it would look like this❤.", img: "12.jpg", title: "Us #12" },
+      { date: "Moment #13", words: "Smile now, eat later.", img: "13.jpg", title: "Us #13" },
+      { date: "Moment #14", words: "Vitamin C(ute).", img: "8l.jpg", title: "Us #14" },
+      { date: "Moment #15", words: "I wish you could see yourself through my eyes.", img: "15.jpg", title: "Us #15" },
+      { date: "Moment #16", words: "Your presence is art soft, rare, unforgettable❤.", img: "16.jpg", title: "Us #16" },
+      { date: "Moment #17", words: "A little bit of Morocco on your hands.", img: "17.jpg", title: "Us #17" },
+      { date: "Moment #18", words: "You turned a simple day into a sweet story❤.", img: "18.jpg", title: "Us #18" },
+      { date: "Moment #19", words: "Professional memory makers❤.", img: "19.jpg", title: "Us #19" },
+      { date: "Moment #20", words: "My favorite view in Ireland❤.", img: "6l.jpg", title: "Us #20" },
+      { date: "Moment #21", words: "Morocco looks better with you two.", img: "10l.jpg", title: "Us #21" },
+      { date: "Moment #22", words: "Coming soon: The Cat Who Judged Us😆.", img: "22.jpg", title: "Us #22" },
+      { date: "Moment #23", words: "Double the smiles, double the charm😍", img: "23.jpg", title: "Us #23" },
+      { date: "Moment #24", words: "I know that You know that I tried to take a picture of you but I was acting I'm scrolling in Instagram🤣.", img: "24.jpg", title: "Us #24" },
+      { date: "Moment #25", words: "A calm joy… the kind I want forever😌.", img: "25.jpg", title: "Us #25" },
+      { date: "Moment #26", words: "If I could choose again… I’d still choose you❤.", img: "26.jpg", title: "Us #26" },
+      { date: "Moment #27", words: "She came for Ireland, I came for her❤.", img: "27.jpg", title: "Us #27" },
+      { date: "Moment #28", words: "You came all this way, and it meant everything❤.", img: "12l.jpg", title: "Us #28" },
+      { date: "Moment #29", words: "With my favorite people❤❤.", img: "17l.jpg", title: "Us #29" },
+      { date: "Moment #30", words: "After Italian Nap😂😂.", img: "16l.jpg", title: "Us #30" },
+      { date: "Moment #31", words: "I keep this moment like a secret treasure.", img: "31.jpg", title: "Us #31" },
+      { date: "Moment #32", words: "Together, even as shadows.", img: "32.jpg", title: "Us #32" },
+    ];
+
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const pagePill = document.getElementById("pagePill");
+    const pageHint = document.getElementById("pageHint");
+    const statusPill = document.getElementById("statusPill");
+
+    const unlockInput = document.getElementById("unlockInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const unlockMsg = document.getElementById("unlockMsg");
+
+    const photoGrid = document.getElementById("photoGrid");
+
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalCounter = document.getElementById("modalCounter");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalPrevBtn = document.getElementById("modalPrevBtn");
+    const modalNextBtn = document.getElementById("modalNextBtn");
+
+    const revealBtn = document.getElementById("revealBtn");
+    const sparkBtn = document.getElementById("sparkBtn");
+    const revealMsg = document.getElementById("revealMsg");
+
+    const letterText = document.getElementById("letterText");
+
+    let currentPage = 0;
+    let unlocked = false;
+    let currentModalIndex = 0;
+
+    function setPage(index){
+      currentPage = Math.max(0, Math.min(pages.length - 1, index));
+      pages.forEach((p,i)=> p.classList.toggle("active", i === currentPage));
+      pagePill.textContent = `Page ${currentPage + 1} / ${pages.length}`;
+
+      if(!unlocked){
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        pageHint.textContent = "Unlock required";
+        statusPill.textContent = "Locked";
+        return;
+      }
+
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === pages.length - 1;
+
+      const hints = ["Unlocked ✓","Open our photos","Read the letter","Final surprise"];
+      pageHint.textContent = hints[currentPage] || "";
+      statusPill.textContent = "Unlocked ♡";
+    }
+
+    prevBtn.addEventListener("click", ()=> setPage(currentPage - 1));
+    nextBtn.addEventListener("click", ()=> setPage(currentPage + 1));
+
+    function spawnFloatingHearts(){
+      const symbols = ["❤","♥","💗","💖","💘"];
+      const make = () => {
+        if(!unlocked) return;
+        const h = document.createElement("div");
+        h.className = "floatHeart";
+        h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        h.style.left = (10 + Math.random()*80) + "vw";
+        h.style.setProperty("--dx", (Math.random()*120 - 60) + "px");
+        h.style.setProperty("--rot", (Math.random()*18 - 9) + "deg");
+        h.style.fontSize = (12 + Math.random()*18) + "px";
+        h.style.color = Math.random() > 0.5 ? "rgba(255,77,166,0.95)" : "rgba(168,85,247,0.95)";
+        document.body.appendChild(h);
+        setTimeout(()=> h.remove(), 7000);
+      };
+      setInterval(make, 520);
+      for(let i=0;i<6;i++) setTimeout(make, 120*i);
+    }
+
+    function unlock(){
+      unlocked = true;
+      unlockMsg.textContent = "Correct. Welcome to our story ♡";
+      unlockMsg.className = "msg good";
+      nextBtn.disabled = false;
+      prevBtn.disabled = true;
+      statusPill.textContent = "Unlocked ♡";
+
+      spawnFloatingHearts();
+      setTimeout(()=> setPage(1), 520);
+    }
+
+    unlockBtn.addEventListener("click", ()=>{
+      const val = (unlockInput.value || "").trim();
+      if(!val){
+        unlockMsg.textContent = "Write the day number… it’s our little key.";
+        unlockMsg.className = "msg bad";
+        return;
+      }
+      if(val === SECRET_CODE){
+        unlock();
+      }else{
+        unlockMsg.textContent = "Not that one… try again 💗 (Hint: February 2024 — write only the day number.)";
+        unlockMsg.className = "msg bad";
+      }
+    });
+
+    unlockInput.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter") unlockBtn.click();
+    });
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;");
+    }
+
+    function buildGrid(){
+      photoGrid.innerHTML = "";
+      MEMORY_ITEMS.forEach((item, idx)=>{
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.innerHTML = `
+          <div class="img" style="background-image:url('${item.img.replace(/'/g,"%27")}')"></div>
+          <div class="cap">
+            <div class="date">${escapeHtml(item.date)}</div>
+            <div class="words">${escapeHtml(item.words)}</div>
+          </div>
+        `;
+        tile.addEventListener("click", ()=> openModalByIndex(idx));
+        photoGrid.appendChild(tile);
+      });
+    }
+
+    function renderModal(){
+      const item = MEMORY_ITEMS[currentModalIndex];
+      modalImg.src = item.img;
+      modalTitle.textContent = item.title || "Memory";
+      modalText.textContent = `${item.date} — ${item.words}`;
+      modalCounter.textContent = `${currentModalIndex + 1} / ${MEMORY_ITEMS.length}`;
+      modalPrevBtn.disabled = currentModalIndex === 0;
+      modalNextBtn.disabled = currentModalIndex === MEMORY_ITEMS.length - 1;
+    }
+
+    function openModalByIndex(idx){
+      currentModalIndex = Math.max(0, Math.min(MEMORY_ITEMS.length - 1, idx));
+      renderModal();
+      modal.classList.add("show");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(){
+      modal.classList.remove("show");
+      document.body.style.overflow = "";
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{ if(e.target === modal) closeModal(); });
+
+    modalPrevBtn.addEventListener("click", ()=>{
+      if(currentModalIndex > 0){
+        currentModalIndex--;
+        renderModal();
+      }
+    });
+
+    modalNextBtn.addEventListener("click", ()=>{
+      if(currentModalIndex < MEMORY_ITEMS.length - 1){
+        currentModalIndex++;
+        renderModal();
+      }
+    });
+
+    window.addEventListener("keydown", (e)=>{
+      if(!modal.classList.contains("show")) return;
+      if(e.key === "Escape") closeModal();
+      if(e.key === "ArrowLeft") modalPrevBtn.click();
+      if(e.key === "ArrowRight") modalNextBtn.click();
+    });
+
+    const LETTER_FULL =
+`Margherita,
+
+I didn’t want to write you something ordinary,
+so I made a small world — this website —
+where every page is a step closer to you.
+
+Since the day we met, something changed in the way I see time.
+Moments became softer.
+Details became beautiful.
+Even silence started to feel like a warm kind of music.
+
+You have a rare presence — gentle, artistic, and real.
+Like someone you don’t just meet…
+you feel.
+And the more I know you, the more I’m grateful that you exist in my life.
+
+Thank you for being you.
+For your sensitivity, your calm strength,
+and the quiet light you carry.
+
+I don’t promise perfection.
+But I promise attention.
+Respect.
+And a sincerity that never plays games with your heart.
+
+Happy Valentine’s Day, Margherita.
+You are a beautiful part of my story.
+
+—`;
+
+    function typewriter(el, text, speed=14){
+      el.textContent = "";
+      let i = 0;
+      const tick = () => {
+        if(i <= text.length){
+          el.textContent = text.slice(0, i);
+          i++;
+          setTimeout(tick, speed);
+        }
+      };
+      tick();
+    }
+
+    let letterStarted = false;
+    const observer = new MutationObserver(()=>{
+      const page2 = document.getElementById("page-2");
+      if(page2.classList.contains("active") && !letterStarted){
+        letterStarted = true;
+        typewriter(letterText, LETTER_FULL, 14);
+      }
+    });
+    observer.observe(document.querySelector(".pages"), {
+      attributes:true,
+      subtree:true,
+      attributeFilter:["class"]
+    });
+
+    revealBtn.addEventListener("click", ()=>{
+      revealMsg.className = "msg good";
+      revealMsg.textContent = "Secret message: “Even in another lifetime, my heart would recognize yours   ❤";
+    });
+
+    sparkBtn.addEventListener("click", ()=>{});
+
+    buildGrid();
+    setPage(0);
+  </script>
+</body>
+</html>
